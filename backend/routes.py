@@ -35,7 +35,7 @@ def count():
 ######################################################################
 @app.route("/picture", methods=["GET"])
 def get_pictures():
-    pass
+    return jsonify(data), 200
 
 ######################################################################
 # GET A PICTURE
@@ -44,28 +44,48 @@ def get_pictures():
 
 @app.route("/picture/<int:id>", methods=["GET"])
 def get_picture_by_id(id):
-    pass
+    for picture in data:
+        if picture.get('id') == id:
+            return jsonify(picture),200
+    return jsonify({"error": "Picture not found"}), 404
 
 
-######################################################################
 # CREATE A PICTURE
-######################################################################
 @app.route("/picture", methods=["POST"])
 def create_picture():
-    pass
+    new_picture = request.get_json()
+    if not new_picture or 'id' not in new_picture:
+        return jsonify({"error": "Invalid input"}), 400
+    
+    # Check if picture with same id exists
+    for picture in data:
+        if picture['id'] == new_picture['id']:
+            msg = f"picture with id {picture['id']} already present"
+            return jsonify({"Message": msg}), 302
+    
+    data.append(new_picture)
+    return jsonify(new_picture), 201
 
-######################################################################
 # UPDATE A PICTURE
-######################################################################
-
-
 @app.route("/picture/<int:id>", methods=["PUT"])
 def update_picture(id):
-    pass
+    updated_picture = request.get_json()
+    if not updated_picture:
+        return jsonify({"error": "Invalid input"}), 400
+    
+    for i, picture in enumerate(data):
+        if picture['id'] == id:
+            data[i].update(updated_picture)
+            return jsonify(data[i]), 200
+    
+    return jsonify({"error": "Picture not found"}), 404
 
-######################################################################
 # DELETE A PICTURE
-######################################################################
 @app.route("/picture/<int:id>", methods=["DELETE"])
 def delete_picture(id):
-    pass
+    for i, picture in enumerate(data):
+        if picture['id'] == id:
+            deleted = data.pop(i)
+            return '', 204
+    
+    return jsonify({"error": "Picture not found"}), 404
